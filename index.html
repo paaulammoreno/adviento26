@@ -445,13 +445,14 @@ const SPRITES = {
      { texto: 'lo que quieras', dibujo: 'corona' },
    "dibujo" es opcional: puede ser cualquier nombre de DIBUJOS (más abajo),
    'cargando' o 'rayo'. Si no pones dibujo, sale el del día que han tocado.
+   Con pie: '(lo que sea)' sale un textito debajo del dibujo.
    ============================================================= */
 const IMPACIENTE = [
-  { texto: 'impaciente! pareces la abuela...', dibujo: 'abuela' },
+  { texto: 'impaciente! pareces la abuela...', dibujo: 'croquetas', pie: '(croquetas)' },
   { texto: 'la paciencia es la madre de la ciencia', dibujo: 'pocion' },
   { texto: 'cari, no ves que no?', dibujo: 'stop' },
   { texto: 'paciencia! el mejor fuego no es el que se enciende rápidamente', dibujo: 'fuego' },
-  { texto: 'repite conmigo: señor, dame paciencia, porque si me das fuerza la mato', dibujo: 'santa' },
+  { texto: 'repite conmigo: señor, dame paciencia, porque si me das fuerza la mato', dibujo: 'cuchillo' },
   { texto: 'estres hada', dibujo: 'hada' },
   { texto: 'não vou me estressar com plebeus', dibujo: 'corona' },
   { texto: 'te envío vibras positivas', dibujo: 'sol' },
@@ -485,11 +486,11 @@ const DIBUJOS = {
     '...r......r..',
     '..r........r.'
   ],
-  abuela: ['...AAA...','..AAAAA..','.AAAAAAA.','.AFFFFFA.','.FWKFWKF.','.FFFFFFF.','.FrFFFrF.','..FKKKF..','...FFF...','..PPPPP..','.PPPPPPP.'],
+  croquetas: ['.....BBBBB.....','....BbbObbB....','....BbObbbB....','.....BBBBB.....','.BBBBB...BBBBB.','BbbObbB.BbbObbB','BbObbbB.BbObbbB','.BBBBB...BBBBB.','.WWWWWWWWWWWWW.'],
   pocion: ['...BBB...','....W....','....W....','...W.W...','..W...W..','.WgggggW.','WgggWgggW','WggggggGW','.WWWWWWW.'],
   stop:   ['..RRRRR..','.RRRRRRR.','RRRRRRRRR','RWWWWWWWR','RWWWWWWWR','RRRRRRRRR','.RRRRRRR.','..RRRRR..','....N....','....N....'],
   fuego:  ['....O....','...OO....','...OYO...','..OYYO.O.','.OOYYYOO.','.OYYWYYO.','..OYYYO..','B.BBBBB.B','.BB...BB.'],
-  santa:  ['..YYYYY..','.Y.....Y.','..YYYYY..','...FFF...','..FFFFF..','..FKFKF..','..FFFFF..','..FrKrF..','...FFF...','..WWWWW..','.WWWWWWW.'],
+  cuchillo: ['..........BB','.........BBB','........BBB.','.....N.BBB..','.....NNNN...','....WWNNN...','...WWWNN....','..WWWNN.....','..RRNN......','.RRRR.......','.RR.........','.R....R.....','......R.....','.R..........'],
   hada:   ['.........Y.','...YYY..YYY','..YFFFY..Y.','..FKFKF..N.','S.FrFrF.N..','SS.FFF.N...','SSSPPPPF...','.SPPPPP....','SSPPPPPP...','S.PPPPPPP..','...F..F....'],
   corona: ['Y...Y...Y','YY.YYY.YY','YYYYYYYYY','YRYYSYYRY','YYYYYYYYY','OOOOOOOOO'],
   sol:    ['....Y....','.Y.....Y.','...YYY...','..YYYYY..','Y.YKYKY.Y','..YrYrY..','..YKKKY..','...YYY...','.Y.....Y.','....Y....'],
@@ -637,7 +638,8 @@ function openModalMessage(day) {
   setTheme(day);
   const m = nextImpaciente();
   document.getElementById('modalContent').innerHTML =
-    dateTitle(day) + `<p class="wait">${m.texto}</p>` + doodleHTML(m.dibujo, day);
+    dateTitle(day) + `<p class="wait">${m.texto}</p>` + doodleHTML(m.dibujo, day) +
+    (m.pie ? `<p class="loader-text">${m.pie}</p>` : '');
   document.getElementById('modal').style.display = 'block';
   document.getElementById('modal').scrollTop = 0;
 }
