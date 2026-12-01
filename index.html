@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,600;1,400&family=Jersey+10&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jersey+10&family=VT323&display=swap" rel="stylesheet">
 <style>
   /* Los colores de la página cambian según el día (ver THEMES en el <script>).
      Estos son solo los de arranque. */
@@ -191,6 +191,7 @@
   #modalContent {
     max-width: 620px; margin: 0 auto;
     font-family: var(--font-body);
+    font-weight: 300;
     font-size: 19px; line-height: 1.6;
     text-align: justify; word-wrap: break-word;
   }
@@ -215,6 +216,8 @@
   /* varias figuras una al lado de la otra: <div class="figuras">...</div> */
   #modalContent .figuras { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 16px; align-items: start; max-width: 520px; margin: 26px auto; }
   #modalContent .figuras figure { margin: 0; }
+  /* todos los recuadros iguales: se recorta lo que sobre */
+  #modalContent .figuras figure img { aspect-ratio: 3 / 4; object-fit: cover; }
   #modalContent .figuras figcaption { font-size: 13px; }
   #modalContent figcaption { font-size: 15px; opacity: .75; margin-top: 10px; text-align: left; font-style: italic; }
   /* dibujitos grandes dentro del texto y de los mensajes de "impaciente" */
