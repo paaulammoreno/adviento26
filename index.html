@@ -210,6 +210,35 @@
   #modalContent audio { width: 100%; display: block; margin: 20px 0; }
   #modalContent iframe.pdf { width: 100%; height: 75vh; border: 4px solid var(--fg); background: #fff; }
   #modalContent .wait { text-align: left; }
+  #modalContent figure { margin: 26px 0; }
+  #modalContent figure img { margin: 0; }
+  #modalContent figcaption { font-size: 15px; opacity: .75; margin-top: 10px; text-align: left; font-style: italic; }
+  /* dibujitos grandes dentro del texto y de los mensajes de "impaciente" */
+  .doodle { display: flex; justify-content: center; margin: 28px 0; }
+  .doodle svg { position: static; width: 130px; height: 130px; }
+  .doodle.hop svg { animation: hop 1.2s steps(2) infinite; }
+  .doodle.breathe svg { animation: breathe 4s ease-in-out infinite; }
+  @keyframes breathe { 50% { transform: scale(1.35); } }
+  .doodle.storm { flex-direction: column; align-items: center; gap: 0; }
+  .doodle.storm svg:first-child { width: 120px; height: 120px; }
+  .doodle.storm svg.bolt { width: 70px; height: 70px; margin-top: -30px; animation: strike 1.6s steps(1) infinite; }
+  @keyframes strike {
+    0%   { transform: translateY(-30px); opacity: 0; }
+    10%  { transform: translateY(-10px); opacity: 1; }
+    20%  { transform: translateY(15px);  opacity: 1; }
+    30%  { transform: translateY(40px);  opacity: 1; }
+    40%  { transform: translateY(40px);  opacity: 0; }
+    100% { opacity: 0; }
+  }
+  .loader { width: 120px; height: 120px; position: relative; animation: spin 1.2s steps(12) infinite; }
+  .loader i {
+    position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px;
+    background: var(--a2);
+    transform: rotate(calc(var(--k) * 30deg)) translateY(-48px);
+    opacity: calc(1 - var(--k) / 13);
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loader-text { text-align: center !important; font-family: var(--font-text); font-size: 22px; margin-top: -8px; }
   #modalContent a { color: var(--a2); }
   .close {
     display: block; margin: 50px auto 0; padding: 8px 22px;
@@ -220,7 +249,8 @@
   .close:active { transform: translate(4px,4px); box-shadow: none; }
 
   @media (prefers-reduced-motion: reduce) {
-    .flake, .cursor, #introSprite, .sprite { animation: none !important; }
+    .flake, .cursor, #introSprite, .sprite, .doodle svg, .loader { animation: none !important; }
+    .doodle.storm svg.bolt { opacity: 1; transform: none; }
     .day, body { transition: none; }
   }
 </style>
@@ -268,7 +298,18 @@
    También vale el HTML de siempre: <img src="fotos/1.jpg" alt="">
    Ojo: el nombre del archivo tiene que coincidir exacto (mayúsculas incluidas).
    ============================================================= */
-const foto  = src => `<img src="${src}" alt="" loading="lazy">`;
+/* foto('fotos/imagen1') sin extensión prueba .jpg, .jpeg, .png, .JPG, .PNG, .webp, .heic... */
+const EXT = ['.jpg', '.jpeg', '.png', '.JPG', '.JPEG', '.PNG', '.webp'];
+function tryNextExt(img) {
+  const base = img.dataset.base, i = +img.dataset.i + 1;
+  if (i >= EXT.length) { img.onerror = null; img.alt = 'falta subir ' + base; return; }
+  img.dataset.i = i; img.src = base + EXT[i];
+}
+const foto  = src => /\.[a-z0-9]{2,4}$/i.test(src)
+  ? `<img src="${src}" alt="" loading="lazy">`
+  : `<img src="${src}${EXT[0]}" data-base="${src}" data-i="0" onerror="tryNextExt(this)" alt="" loading="lazy">`;
+const figura = (src, pie) => `<figure>${foto(src)}<figcaption>${pie}</figcaption></figure>`;
+const dibujo = nombre => `<div class="doodle hop" data-dibujo="${nombre}"></div>`;
 const video = src => `<video src="${src}" controls playsinline></video>`;
 const audio = src => `<audio src="${src}" controls></audio>`;
 const pdf   = src => `<iframe class="pdf" src="${src}"></iframe><p style="text-align:center"><a href="${src}" target="_blank">Abrir o descargar el documento</a></p>`;
@@ -276,7 +317,25 @@ const spotify = url => `<iframe style="border-radius:12px;width:100%" height="15
 
 const dataHTML = {
   1: `
-    <p>Aquí irá el texto del día 1.</p>
+    <p>buenos días a todas. buenos días porque malos fueron ayer. hoy al fascismo se le combate con el amor como forma de resistencia.</p>
+
+    ${dibujo('hozmartillo')}
+
+    <p>hoy al fascismo se le combate bien peinadas y organizadas, con energía bonita, luz propia, una sonrisa de oreja a oreja y siendo siempre una mejor versión que la anterior (ironía, no me he tragado una taza de mr. wonderful no os preocupéis). porque quién no quiere pasar de ser una almendra a ser un pistacho cerrado? por si os lloran los ojos: si, me tomo la libertad de escribir con minúsculas y sin signos de interrogación de apertura. porque por algo este es mi calendario.</p>
+
+    <p>si, este año también he decidido hacer un calendario digital. quizá he empezado una tradición, quizá este sea el último año con calendario digital.</p>
+
+    <p>he cogido la misma base del año pasado de html y la he mejorado con claude (la inteligencia artificial a la que le deberían dar mi título del  máster). aunque este 2026 la interfaz sea más cuqui, mi idea es la misma que la del 2025: que cada día aparezca un texto, una imagen, un vídeo o un audio. y a veces el día no tiene suficientes horas y a veces la vida parece una carrera de fórmula 1 mientras vamos en bicicleta. pero creo que desde la bicicleta el camino no se desdibuja en una sucesión de imágenes rápidas, y quizá aquí está la belleza. y quizá a veces hace falta detenerse en los detalles y hacer un alto para comerse un bocata, y tomar otro camino y caminar hacia atrás y vivir caminando por los márgenes.</p>
+
+    <p>y si, soy consciente que mi bicicleta lleva un motor cohete y los frenos rotos. pero como bien apunta el saber popular, los entrenadores no juegan el partido, del dicho al hecho hay un trecho y consejos vendo que para mi no tengo.</p>
+
+    <p>lo siento por tanta metáfora, son las 5:03 y, de nuevo, este es mi calendario. si has llegado leyendo hasta aquí, en realidad todo esto era para deciros que puede que no todos los días me dé tiempo a escribir o a publicar algo, que quizá algunos días llegue con retraso y que de vez en cuando tenga que pediros que me echéis una mano.</p>
+
+    <p>bienvenidas a este calendario. feliz navidad y próspero 1939!</p>
+
+    ${figura('fotos/imagen1', 'figura 1. vistas desde mi balcón. foto tomada por mi')}
+
+    ${figura('fotos/imagen2', 'figura 2. motor coete f-1. foto de los apuntes de la asignatura que saqué un 3,8 en el parcial')}
   `,
   // 2: `
   //   <p>Texto del día 2...</p>
@@ -326,7 +385,7 @@ const THEMES = {
 const PAL = {
   G:'#2f9e44', g:'#8ce99a', R:'#f03e3e', r:'#ff8fab', Y:'#ffd43b', O:'#ff922b',
   B:'#a0522d', b:'#d9a066', W:'#ffffff', K:'#1a1a1a', S:'#74c0fc', D:'#3b5bdb',
-  P:'#b197fc', C:'#ffe8cc', N:'#adb5bd'
+  P:'#b197fc', C:'#ffe8cc', N:'#adb5bd', F:'#ffd8b1', A:'#dee2e6'
 };
 const SPRITES = {
   1: [ // carta
@@ -378,6 +437,102 @@ const SPRITES = {
   24: [ // estrella brillante
     'W...Y...W','....Y....','...YYY...','YYYYWYYYY','.YYYYYYY.','..YYYYY..','.YYY.YYY.','.Y.....Y.','W.......W'],
 };
+
+/* =============================================================
+   MENSAJES DE "IMPACIENTE" (cuando tocan una caja que aún no toca)
+   Van saliendo por turnos, uno distinto cada vez.
+   Para añadir uno nuevo, copia una línea y cambia el texto:
+     { texto: 'lo que quieras', dibujo: 'corona' },
+   "dibujo" es opcional: puede ser cualquier nombre de DIBUJOS (más abajo),
+   'cargando' o 'rayo'. Si no pones dibujo, sale el del día que han tocado.
+   ============================================================= */
+const IMPACIENTE = [
+  { texto: 'impaciente! pareces la abuela...', dibujo: 'abuela' },
+  { texto: 'la paciencia es la madre de la ciencia', dibujo: 'pocion' },
+  { texto: 'cari, no ves que no?', dibujo: 'stop' },
+  { texto: 'paciencia! el mejor fuego no es el que se enciende rápidamente', dibujo: 'fuego' },
+  { texto: 'repite conmigo: señor, dame paciencia, porque si me das fuerza la mato', dibujo: 'santa' },
+  { texto: 'estres hada', dibujo: 'hada' },
+  { texto: 'não vou me estressar com plebeus', dibujo: 'corona' },
+  { texto: 'te envío vibras positivas', dibujo: 'sol' },
+  { texto: 'no te estreses, me tienes a mí. y ahora tienes dos problemas', dibujo: 'doscorazones' },
+  { texto: 'al final eligiré el camino de la violencia', dibujo: 'bomba' },
+  { texto: 'misma mierda distinto día', dibujo: 'caca' },
+  { texto: 'instalando paciencia', dibujo: 'cargando' },
+  { texto: 'arggggggggasjdbviqwbdcijbedcib', dibujo: 'enfado' },
+  { texto: 'inspira, respira inspira respira inspira respira!!!!', dibujo: 'respira' },
+  { texto: 'no ves que hoy no toca esta cajita? vuelve a la cajita que toca, por favor. y no te preocupes si hoy es un mal día, mañana podría ser peor', dibujo: 'lluvia' },
+  { texto: 'sabes qué te caería bien? un rayo', dibujo: 'rayo' },
+  { texto: 'hola soy yo de nuevo. mi objetivo del día es que se acabe', dibujo: 'reloj' },
+  { texto: "don't be stressin', life's a blessin", dibujo: 'gafas' },
+  { texto: 'no papa tas equivocado', dibujo: 'patata' },
+];
+
+/* dibujitos extra (mismo sistema que los de las cajas) */
+const DIBUJOS = {
+  hozmartillo: [
+    '.W.................',
+    'WWW............r.r.',
+    '.W.....RRRRR..rrrrr',
+    '.....RRRRYYRRR.rrr.',
+    '....RRYRRRRYYRR.r..',
+    '...RRYYYRRRRYYRR...',
+    '...RYYYRRRRRRYYR...',
+    '..RYYYYYRRRRRYYRR..',
+    '..RRYRRYYRRRRRYYR..',
+    '..RRRRRRYYRRRRYYR..',
+    '..RRRRRRRYYRRRYYR..',
+    '..RRRRRRRRYYRYYRR..',
+    '...RRRRRYRRYYYRR...',
+    '...RRRRYRYYYYYRR...',
+    '....RRYRRRRRRYR....',
+    '.....YRRRRRRRRY..W.',
+    '.......RRRRR....WWW',
+    '.................W.',
+    '...................'
+  ],
+  abuela: ['...AAA...','..AAAAA..','.AAAAAAA.','.AFFFFFA.','.FWKFWKF.','.FFFFFFF.','.FrFFFrF.','..FKKKF..','...FFF...','..PPPPP..','.PPPPPPP.'],
+  pocion: ['...BBB...','....W....','....W....','...W.W...','..W...W..','.WgggggW.','WgggWgggW','WggggggGW','.WWWWWWW.'],
+  stop:   ['..RRRRR..','.RRRRRRR.','RRRRRRRRR','RWWWWWWWR','RWWWWWWWR','RRRRRRRRR','.RRRRRRR.','..RRRRR..','....N....','....N....'],
+  fuego:  ['....O....','...OO....','...OYO...','..OYYO.O.','.OOYYYOO.','.OYYWYYO.','..OYYYO..','B.BBBBB.B','.BB...BB.'],
+  santa:  ['..YYYYY..','.Y.....Y.','..YYYYY..','...FFF...','..FFFFF..','..FKFKF..','..FFFFF..','..FrKrF..','...FFF...','..WWWWW..','.WWWWWWW.'],
+  hada:   ['.........Y.','...YYY..YYY','..YFFFY..Y.','..FKFKF..N.','S.FrFrF.N..','SS.FFF.N...','SSSPPPPF...','.SPPPPP....','SSPPPPPP...','S.PPPPPPP..','...F..F....'],
+  corona: ['Y...Y...Y','YY.YYY.YY','YYYYYYYYY','YRYYSYYRY','YYYYYYYYY','OOOOOOOOO'],
+  sol:    ['....Y....','.Y.....Y.','...YYY...','..YYYYY..','Y.YKYKY.Y','..YrYrY..','..YKKKY..','...YYY...','.Y.....Y.','....Y....'],
+  doscorazones: ['rr.rr.....','rrrrr.....','.rrr......','..r.......','.....RR.RR','.....RRRRR','......RRR.','.......R..'],
+  bomba:  ['......Y.O','.....O.Y.','....B....','..NNNNN..','.NNNNNNN.','NNWNNNNNN','NNNNNNNNN','NNNNNNNNN','.NNNNNNN.','..NNNNN..'],
+  caca:   ['....B....','...BB....','..BBBB...','..BBBBB..','.BWKBWKB.','.BBBBBBB.','BBBrrrBBB','BBBBBBBBB'],
+  enfado: ['..RRRRR..','.RRRRRRR.','RKKRRRKKR','RRWKRKWRR','RRRRRRRRR','RRKKKKKRR','.RKWWWKR.','..RRRRR..'],
+  respira:['..SSSSS..','.SSSSSSS.','SSWSSSSSS','SSSKSKSSS','SSSSSSSSS','SSSrSrSSS','.SSSSSSS.','..SSSSS..'],
+  lluvia: ['..WWW....','.WWWWWW..','WWWWWWWWW','WWWWWWWWW','.WWWWWWW.','.S..S..S.','S..S..S..','..S..S..S'],
+  nube:   ['...NNN....','.NNNNNN...','NNNNNNNNN.','NNNNNNNNNN','.NNNNNNNN.'],
+  rayo:   ['....YY','...YY.','..YY..','.YYYYY','...YY.','..YY..','.YY...','YY....'],
+  reloj:  ['..NNNNN..','.NWWKWWN.','NWWWKWWWN','NWWWKWWWN','NWWWKKKWN','NWWWWWWWN','NWWWWWWWN','.NWWWWWN.','..NNNNN..'],
+  gafas:  ['..YYYYY..','.YYYYYYY.','YKKKYKKKY','YKKKKKKKY','YYKYYYKYY','YYYYYYYYY','YKYYYYYKY','.YKKKKKY.','..YYYYY..'],
+  patata: ['..bbbbb..','.bbbbbbb.','bbbBbbbbb','bbKbbbKbb','bbrbbbrbb','bbbKKKbbb','.bbbbbBb.','..bbbbb..'],
+};
+
+function doodleHTML(nombre, day) {
+  if (nombre === 'cargando') {
+    let dots = '';
+    for (let k = 0; k < 12; k++) dots += `<i style="--k:${k}"></i>`;
+    return `<div class="doodle"><div class="loader">${dots}</div></div><p class="loader-text">cargando paciencia... 3%</p>`;
+  }
+  if (nombre === 'rayo') {
+    return `<div class="doodle storm">${spriteSVG(DIBUJOS.nube)}${spriteSVG(DIBUJOS.rayo).replace('class="sprite"', 'class="sprite bolt"')}</div>`;
+  }
+  const rows = DIBUJOS[nombre] || SPRITES[day];
+  const extra = nombre === 'respira' ? ' breathe' : ' hop';
+  return `<div class="doodle${extra}">${spriteSVG(rows)}</div>`;
+}
+
+/* turno del siguiente mensaje (se recuerda en este navegador) */
+function nextImpaciente() {
+  let i = parseInt(store('impaciente2026'), 10);
+  i = isNaN(i) ? Math.floor(Math.random() * IMPACIENTE.length) : (i + 1) % IMPACIENTE.length;
+  store('impaciente2026', String(i));
+  return IMPACIENTE[i];
+}
 
 function spriteSVG(rows) {
   const h = rows.length;
@@ -451,7 +606,7 @@ for (let i = 1; i <= 24; i++) {
 
   if (!isUnlocked(i)) {
     door.classList.add('locked');
-    door.addEventListener('click', () => openModalMessage(i, 'No seas tan impaciente chochoo'));
+    door.addEventListener('click', () => openModalMessage(i));
   } else {
     if (opened.includes(i)) door.classList.add('opened');
     door.addEventListener('click', () => {
@@ -475,13 +630,20 @@ function dateTitle(day) {
 }
 function openModalContent(day) {
   const body = dataHTML[day] || `<p>Esta cajita todavía está vacía... vuelve más tarde :)</p>`;
-  document.getElementById('modalContent').innerHTML = dateTitle(day) + body;
+  const mc = document.getElementById('modalContent');
+  mc.innerHTML = dateTitle(day) + body;
+  mc.querySelectorAll('[data-dibujo]').forEach(d => {
+    const rows = DIBUJOS[d.dataset.dibujo] || SPRITES[d.dataset.dibujo];
+    if (rows) d.innerHTML = spriteSVG(rows);
+  });
   document.getElementById('modal').style.display = 'block';
   document.getElementById('modal').scrollTop = 0;
 }
-function openModalMessage(day, msg) {
+function openModalMessage(day) {
   setTheme(day);
-  document.getElementById('modalContent').innerHTML = dateTitle(day) + `<p class="wait">${msg}</p>`;
+  const m = nextImpaciente();
+  document.getElementById('modalContent').innerHTML =
+    dateTitle(day) + `<p class="wait">${m.texto}</p>` + doodleHTML(m.dibujo, day);
   document.getElementById('modal').style.display = 'block';
   document.getElementById('modal').scrollTop = 0;
 }
