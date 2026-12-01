@@ -6,14 +6,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jersey+10&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jersey+10&family=VT323&display=swap" rel="stylesheet">
 <style>
   /* Los colores de la página cambian según el día (ver THEMES en el <script>).
      Estos son solo los de arranque. */
   :root {
     --font-title: "Jersey 10", "VT323", monospace;   /* números, títulos, botones */
     --font-text: "VT323", monospace;                 /* textitos pixel de la portada */
-    --font-body: "Fira Sans", system-ui, sans-serif;  /* textos de dentro de cada día */
+    /* textos de dentro de cada día: la letra de Notas del iPhone (San Francisco);
+       en Android/Windows, Inter, que es muy parecida */
+    --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
     --bg: #1c0d16;      /* fondo de la página */
     --fg: #fff6e9;      /* texto */
     --a1: #ff8fab;      /* color fuerte del tema */
