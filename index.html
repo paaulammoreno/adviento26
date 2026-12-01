@@ -559,16 +559,11 @@ function store(k, v) {
   try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {}
   return null;
 }
-/* cajas que ya se han abierto en este navegador */
-let opened = [];
-try { opened = JSON.parse(store('abiertas2026') || '[]'); } catch (e) { opened = []; }
-function markOpened(day) {
-  if (!opened.includes(day)) { opened.push(day); store('abiertas2026', JSON.stringify(opened)); }
-}
-function unmarkOpened(day) {
-  opened = opened.filter(d => d !== day);
-  store('abiertas2026', JSON.stringify(opened));
-}
+/* al entrar o recargar, todas las cajas empiezan cerradas */
+store('abiertas2026', '[]');
+window.addEventListener('pageshow', () => {
+  document.querySelectorAll('.door.opened').forEach(d => d.classList.remove('opened'));
+});
 
 const now = new Date();
 const inDecember = now.getFullYear() === YEAR && now.getMonth() === 11;
@@ -611,17 +606,14 @@ for (let i = 1; i <= 24; i++) {
     door.classList.add('locked');
     door.addEventListener('click', () => openModalMessage(i));
   } else {
-    if (opened.includes(i)) door.classList.add('opened');
     door.addEventListener('click', () => {
       // si ya estaba abierta, un toque la vuelve a cerrar
       if (door.classList.contains('opened')) {
         door.classList.remove('opened');
-        unmarkOpened(i);
         return;
       }
       setTheme(i);
       door.classList.add('opened');
-      markOpened(i);
       setTimeout(() => openModalContent(i), 550);
     });
   }
