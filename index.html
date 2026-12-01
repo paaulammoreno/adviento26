@@ -211,7 +211,11 @@
   #modalContent iframe.pdf { width: 100%; height: 75vh; border: 4px solid var(--fg); background: #fff; }
   #modalContent .wait { text-align: left; }
   #modalContent figure { margin: 26px 0; }
-  #modalContent figure img { margin: 0; }
+  #modalContent figure img { margin: 0; width: 100%; }
+  /* varias figuras una al lado de la otra: <div class="figuras">...</div> */
+  #modalContent .figuras { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 16px; align-items: start; max-width: 520px; margin: 26px auto; }
+  #modalContent .figuras figure { margin: 0; }
+  #modalContent .figuras figcaption { font-size: 13px; }
   #modalContent figcaption { font-size: 15px; opacity: .75; margin-top: 10px; text-align: left; font-style: italic; }
   /* dibujitos grandes dentro del texto y de los mensajes de "impaciente" */
   .doodle { display: flex; justify-content: center; margin: 28px 0; }
@@ -262,12 +266,12 @@
 <div id="intro">
   <svg id="introSprite"></svg>
   <h1>CALENDARIO DE<br>ADVIENTO <span class="year">2026</span></h1>
-  <p>pulsa ENTER o toca la pantalla<span class="cursor"></span></p>
-  <p class="tiny">v2.0 — ahora con dibujitos</p>
+  <p>pulsa cualquier tecla o toca la pantalla<span class="cursor"></span></p>
+  <p class="tiny">v2--ahora con gobierno de pp y vox</p>
 </div>
 
 <div id="loading">
-  <p>cargando navidad...</p>
+  <p>loading...</p>
   <div class="loading-box" id="loadingBox"></div>
 </div>
 
@@ -333,9 +337,10 @@ const dataHTML = {
 
     <p>bienvenidas a este calendario. feliz navidad y próspero 1939!</p>
 
-    ${figura('fotos/imagen1', 'figura 1. vistas desde mi balcón. foto tomada por mi')}
-
-    ${figura('fotos/imagen2', 'figura 2. motor coete f-1. foto de los apuntes de la asignatura que saqué un 3,8 en el parcial')}
+    <div class="figuras">
+      ${figura('fotos/imagen1', 'figura 1. vistas desde mi balcón. foto tomada por mi')}
+      ${figura('fotos/imagen2', 'figura 2. motor coete f-1. foto de los apuntes de la asignatura que saqué un 3,8 en el parcial')}
+    </div>
   `,
   // 2: `
   //   <p>Texto del día 2...</p>
@@ -674,7 +679,7 @@ function startCalendar() {
 }
 document.getElementById('intro').addEventListener('click', startCalendar);
 window.addEventListener('keydown', e => {
-  if (e.key === 'Enter') startCalendar();
+  if (!started && !['Shift','Control','Alt','Meta','Tab','Escape'].includes(e.key)) startCalendar();
   if (e.key === 'Escape') closeModal();
 });
 document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
