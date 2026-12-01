@@ -6,13 +6,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,600;1,400&family=Jersey+10&family=VT323&display=swap" rel="stylesheet">
 <style>
   /* Los colores de la página cambian según el día (ver THEMES en el <script>).
      Estos son solo los de arranque. */
   :root {
     --font-title: "Jersey 10", "VT323", monospace;   /* números, títulos, botones */
-    --font-text: "VT323", monospace;                 /* textos largos de cada día */
+    --font-text: "VT323", monospace;                 /* textitos pixel de la portada */
+    --font-body: "Fira Sans", system-ui, sans-serif;  /* textos de dentro de cada día */
     --bg: #1c0d16;      /* fondo de la página */
     --fg: #fff6e9;      /* texto */
     --a1: #ff8fab;      /* color fuerte del tema */
@@ -189,8 +190,8 @@
   }
   #modalContent {
     max-width: 620px; margin: 0 auto;
-    font-family: var(--font-text);
-    font-size: 23px; line-height: 1.35;
+    font-family: var(--font-body);
+    font-size: 19px; line-height: 1.6;
     text-align: justify; word-wrap: break-word;
   }
   #modalContent .date {
@@ -205,6 +206,10 @@
   #modalContent img, #modalContent video, #modalContent iframe {
     max-width: 100%; height: auto; display: block; margin: 20px 0;
   }
+  #modalContent img, #modalContent video { border: 4px solid var(--fg); box-shadow: 4px 4px 0 var(--a1); }
+  #modalContent audio { width: 100%; display: block; margin: 20px 0; }
+  #modalContent iframe.pdf { width: 100%; height: 75vh; border: 4px solid var(--fg); background: #fff; }
+  #modalContent .wait { text-align: left; }
   #modalContent a { color: var(--a2); }
   .close {
     display: block; margin: 50px auto 0; padding: 8px 22px;
@@ -252,15 +257,32 @@
 <script>
 /* =============================================================
    CONTENIDO DE CADA DÍA
-   Pon aquí el texto/foto/vídeo/audio de cada día, igual que en 2025.
-   Las fotos nuevas puedes guardarlas en 2026/fotos/, 2026/videos/...
-   Y si quieres usar algo de la carpeta del año pasado: "../fotos/1.jpg"
+   Igual que en 2025: texto con <p>...</p> y, si quieres, fotos,
+   vídeos, audios o documentos guardados en las carpetas del repo.
+   Atajos (pon la ruta tal cual está en el repositorio):
+     ${foto('fotos/abuela.jpg')}
+     ${video('videos/villancico.mp4')}
+     ${audio('audios/caballito.mp3')}
+     ${pdf('documentos/receta.pdf')}      → se ve dentro + enlace para descargar
+     ${spotify('https://open.spotify.com/track/...')}
+   También vale el HTML de siempre: <img src="fotos/1.jpg" alt="">
+   Ojo: el nombre del archivo tiene que coincidir exacto (mayúsculas incluidas).
    ============================================================= */
+const foto  = src => `<img src="${src}" alt="" loading="lazy">`;
+const video = src => `<video src="${src}" controls playsinline></video>`;
+const audio = src => `<audio src="${src}" controls></audio>`;
+const pdf   = src => `<iframe class="pdf" src="${src}"></iframe><p style="text-align:center"><a href="${src}" target="_blank">Abrir o descargar el documento</a></p>`;
+const spotify = url => `<iframe style="border-radius:12px;width:100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" src="${url.replace('open.spotify.com/', 'open.spotify.com/embed/')}"></iframe>`;
+
 const dataHTML = {
   1: `
     <p>Aquí irá el texto del día 1.</p>
   `,
-  // 2: `<p>...</p><img src="fotos/loquesea.jpg" alt="">`,
+  // 2: `
+  //   <p>Texto del día 2...</p>
+  //   ${foto('fotos/dia2.jpg')}
+  //   ${audio('audios/dia2.mp3')}
+  // `,
 };
 
 const YEAR = 2026;
@@ -429,7 +451,7 @@ for (let i = 1; i <= 24; i++) {
 
   if (!isUnlocked(i)) {
     door.classList.add('locked');
-    door.addEventListener('click', () => openModalMessage('No seas tan impaciente chochoo'));
+    door.addEventListener('click', () => openModalMessage(i, 'No seas tan impaciente chochoo'));
   } else {
     if (opened.includes(i)) door.classList.add('opened');
     door.addEventListener('click', () => {
@@ -448,16 +470,20 @@ for (let i = 1; i <= 24; i++) {
   cal.appendChild(door);
 }
 
+function dateTitle(day) {
+  return `<p class="date">${spriteSVG(SPRITES[day])}<span>${day} de diciembre</span></p>`;
+}
 function openModalContent(day) {
   const body = dataHTML[day] || `<p>Esta cajita todavía está vacía... vuelve más tarde :)</p>`;
-  document.getElementById('modalContent').innerHTML =
-    `<p class="date">${spriteSVG(SPRITES[day])}<span>${day} de diciembre</span></p>` + body;
+  document.getElementById('modalContent').innerHTML = dateTitle(day) + body;
   document.getElementById('modal').style.display = 'block';
   document.getElementById('modal').scrollTop = 0;
 }
-function openModalMessage(msg) {
-  document.getElementById('modalContent').innerHTML = `<p style="text-align:center">${msg}</p>`;
+function openModalMessage(day, msg) {
+  setTheme(day);
+  document.getElementById('modalContent').innerHTML = dateTitle(day) + `<p class="wait">${msg}</p>`;
   document.getElementById('modal').style.display = 'block';
+  document.getElementById('modal').scrollTop = 0;
 }
 function closeModal() {
   document.getElementById('modal').style.display = 'none';
