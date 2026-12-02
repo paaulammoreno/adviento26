@@ -416,7 +416,7 @@
       <label class="boton">hacer foto<input class="oculto" type="file" accept="image/*" capture="environment" id="nuevaCamara"></label>
     </div>
     <textarea id="nuevaPie" rows="2" placeholder="escribe el pie de foto..."></textarea>
-    <p class="nota">ojo: tu caja se guarda solo en este móvil u ordenador</p>
+    <p class="nota" id="nuevaNota">tu caja la verá todo el mundo que abra el calendario</p>
     <p class="aviso" id="nuevaAviso"></p>
     <div class="botones">
       <button class="boton" id="nuevaGuardar">guardar</button>
@@ -782,15 +782,66 @@ function openModalMessage(day) {
 }
 /* =============================================================
    CAJITAS QUE SE ABREN: cada <figure> de un <div class="cajas"> es una caja.
-   Con data-anadir sale la caja "+" para añadir una propia (foto + pie).
-   Las añadidas se guardan en el navegador de quien las añade (localStorage).
+   Con data-anadir sale la caja "+" para añadir una nueva (foto + pie).
+   Las cajas añadidas se guardan en Supabase (base de datos gratis) y las
+   ve todo el mundo. Pon aquí los datos de tu proyecto de Supabase
+   (Project Settings > API). Si se quedan vacíos, cada caja añadida
+   solo se guarda en el móvil de quien la añade.
    ============================================================= */
+const SUPABASE_URL = '';   // ej: 'https://abcdefgh.supabase.co'
+const SUPABASE_KEY = '';   // la clave "publishable" o "anon public"
+
+const COMPARTIDO = !!(SUPABASE_URL && SUPABASE_KEY);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-function cajasPropias(day) {
-  try { return JSON.parse(store('cajas2026-' + day)) || []; } catch (e) { return []; }
+function sbHeaders(extra = {}) {
+  const h = { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', ...extra };
+  if (SUPABASE_KEY.startsWith('eyJ')) h.Authorization = 'Bearer ' + SUPABASE_KEY;
+  return h;
 }
-function guardarPropias(day, lista) {
-  localStorage.setItem('cajas2026-' + day, JSON.stringify(lista));   // puede fallar si no cabe
+/* las claves para poder borrar las cajas que he subido yo */
+function misClaves() { try { return JSON.parse(store('miscajas2026')) || {}; } catch (e) { return {}; } }
+function guardarClave(id, clave) { const m = misClaves(); m[id] = clave; store('miscajas2026', JSON.stringify(m)); }
+function nuevoId() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16));
+}
+
+async function leerAnadidas(day) {
+  if (!COMPARTIDO) {
+    try { return JSON.parse(store('cajas2026-' + day)) || []; } catch (e) { return []; }
+  }
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/cajas?dia=eq.${day}&select=id,img,pie&order=creado.asc`, { headers: sbHeaders(), cache: 'no-store' });
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+async function subirCaja(day, img, pie) {
+  const id = nuevoId();
+  if (!COMPARTIDO) {
+    const lista = await leerAnadidas(day);
+    lista.push({ id, img, pie });
+    localStorage.setItem('cajas2026-' + day, JSON.stringify(lista));   // puede fallar si no cabe
+    guardarClave(id, 'local');
+    return;
+  }
+  const clave = nuevoId();
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/cajas`, {
+    method: 'POST', headers: sbHeaders({ Prefer: 'return=minimal' }),
+    body: JSON.stringify({ id, dia: day, img, pie, clave }),
+  });
+  if (!r.ok) throw new Error(await r.text());
+  guardarClave(id, clave);
+}
+async function borrarCaja(day, id) {
+  const clave = misClaves()[id];
+  if (!COMPARTIDO) {
+    const lista = (await leerAnadidas(day)).filter(c => c.id !== id);
+    localStorage.setItem('cajas2026-' + day, JSON.stringify(lista));
+    return;
+  }
+  await fetch(`${SUPABASE_URL}/rest/v1/rpc/borrar_caja`, {
+    method: 'POST', headers: sbHeaders(),
+    body: JSON.stringify({ caja_id: id, caja_clave: clave }),
+  });
 }
 
 function montarCajas(cont, day) {
@@ -800,30 +851,33 @@ function montarCajas(cont, day) {
     return { id: 'f' + k, img: img ? img.outerHTML : '', pie: cap ? cap.innerHTML : '' };
   });
   const anadir = cont.hasAttribute('data-anadir');
-  const abiertas = new Set();
+  let anadidas = [];
   const pista = document.createElement('p');
   pista.className = 'cajas-pista';
   pista.textContent = 'toca una caja para abrirla';
   cont.after(pista);
 
   function pintar() {
-    const propias = cajasPropias(day).map(c => ({ id: c.id, img: `<img src="${c.img}" alt="">`, pie: esc(c.pie), propia: true }));
+    const mias = misClaves();
+    const extra = anadidas.map(c => ({ id: c.id, img: `<img src="${esc(c.img)}" alt="">`, pie: esc(c.pie || ''), mia: !!mias[c.id] }));
     cont.innerHTML = '';
-    [...fijas, ...propias].forEach((item, k) => {
+    [...fijas, ...extra].forEach((item, k) => {
       const caja = document.createElement('div');
       caja.className = 'caja c' + (k % 3);
-      caja.innerHTML = `<div class="fondo"></div><div class="tapa pixel-corners"><span>${k + 1}</span></div>`;
-      caja.querySelector('.fondo').classList.add('pixel-corners');
-      const abrir = () => {
-        caja.querySelector('.fondo').innerHTML = item.img;   // la foto solo se descarga al abrir
-        caja.classList.add('abierta');
-        abiertas.add(item.id);
-      };
-      if (abiertas.has(item.id)) abrir();
+      caja.innerHTML = `<div class="fondo pixel-corners"></div><div class="tapa pixel-corners"><span>${k + 1}</span></div>`;
+      const fondo = caja.querySelector('.fondo');
+      let cerrando = null;
       caja.addEventListener('click', () => {
-        const yaAbierta = caja.classList.contains('abierta');
-        if (!yaAbierta) abrir();
-        setTimeout(() => verCaja(item, item.propia ? () => borrarPropia(item.id) : null), yaAbierta ? 0 : 450);
+        if (caja.classList.contains('abierta')) return;
+        clearTimeout(cerrando);
+        fondo.innerHTML = item.img;   // la foto solo se descarga al abrir
+        caja.classList.add('abierta');
+        setTimeout(() => verCaja(item,
+          item.mia ? async () => { await borrarCaja(day, item.id); await recargar(); } : null,
+          () => {   // al cerrar la foto, la caja se vuelve a cerrar
+            caja.classList.remove('abierta');
+            cerrando = setTimeout(() => { fondo.innerHTML = ''; }, 600);
+          }), 450);
       });
       cont.appendChild(caja);
     });
@@ -831,21 +885,22 @@ function montarCajas(cont, day) {
       const mas = document.createElement('div');
       mas.className = 'caja mas';
       mas.innerHTML = '<b>+</b>añade una cajita';
-      mas.addEventListener('click', () => nuevaCaja(day, pintar));
+      mas.addEventListener('click', () => nuevaCaja(day, recargar));
       cont.appendChild(mas);
     }
   }
-  function borrarPropia(id) {
-    try { guardarPropias(day, cajasPropias(day).filter(c => c.id !== id)); } catch (e) {}
+  async function recargar() {
+    try { anadidas = await leerAnadidas(day); } catch (e) { console.warn('no se han podido cargar las cajas añadidas', e); }
     pintar();
   }
   pintar();
+  if (anadir) recargar();
 }
 
 /* foto en grande */
 const visor = document.getElementById('visor');
-let borrarActual = null;
-function verCaja(item, borrar) {
+let borrarActual = null, alCerrarVisor = null;
+function verCaja(item, borrar, alCerrar) {
   const tmp = document.createElement('div');
   tmp.innerHTML = item.img;
   const grande = tmp.querySelector('img');
@@ -853,15 +908,21 @@ function verCaja(item, borrar) {
   if (grande) { grande.id = 'visorImg'; grande.removeAttribute('loading'); vieja.replaceWith(grande); }
   document.getElementById('visorPie').innerHTML = item.pie;
   borrarActual = borrar;
+  alCerrarVisor = alCerrar;
   document.getElementById('visorBorrar').hidden = !borrar;
   visor.classList.add('on');
 }
-function cerrarVisor() { visor.classList.remove('on'); }
+function cerrarVisor() {
+  visor.classList.remove('on');
+  if (alCerrarVisor) { const f = alCerrarVisor; alCerrarVisor = null; f(); }
+}
 document.getElementById('visorCerrar').addEventListener('click', cerrarVisor);
 visor.addEventListener('click', e => { if (e.target === visor) cerrarVisor(); });
 document.getElementById('visorBorrar').addEventListener('click', () => {
-  if (borrarActual) borrarActual();
+  const borrar = borrarActual;
+  alCerrarVisor = null;
   cerrarVisor();
+  if (borrar) borrar();
 });
 
 /* añadir una caja: foto de la galería o de la cámara + pie */
@@ -875,8 +936,9 @@ function nuevaCaja(day, alGuardar) {
   nueva.classList.add('on');
 }
 function cerrarNueva() { nueva.classList.remove('on'); }
-/* la foto se hace más pequeña para que quepa guardada en el navegador */
-function reducirFoto(file, max = 1280) {
+if (!COMPARTIDO) document.getElementById('nuevaNota').textContent = 'ojo: tu caja se guarda solo en este móvil u ordenador';
+/* la foto se hace más pequeña para que suba rápido y ocupe poco */
+function reducirFoto(file, max = 1200) {
   return new Promise((ok, mal) => {
     const url = URL.createObjectURL(file);
     const im = new Image();
@@ -887,7 +949,7 @@ function reducirFoto(file, max = 1280) {
       c.height = Math.round(im.naturalHeight * k);
       c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url);
-      ok(c.toDataURL('image/jpeg', 0.8));
+      ok(c.toDataURL('image/jpeg', 0.78));
     };
     im.onerror = () => { URL.revokeObjectURL(url); mal(); };
     im.src = url;
@@ -909,18 +971,23 @@ function reducirFoto(file, max = 1280) {
     }
   });
 });
-document.getElementById('nuevaGuardar').addEventListener('click', () => {
+let subiendo = false;
+document.getElementById('nuevaGuardar').addEventListener('click', async () => {
+  if (subiendo) return;
   const aviso = document.getElementById('nuevaAviso');
   if (!nuevaFoto) { aviso.textContent = 'falta la foto!'; return; }
-  const pie = document.getElementById('nuevaPie').value.trim();
-  const lista = cajasPropias(nuevaDia);
-  lista.push({ id: 'p' + Date.now(), img: nuevaFoto, pie });
+  const pie = document.getElementById('nuevaPie').value.trim().slice(0, 400);
+  subiendo = true;
+  aviso.textContent = 'subiendo...';
   try {
-    guardarPropias(nuevaDia, lista);
+    await subirCaja(nuevaDia, nuevaFoto, pie);
   } catch (e) {
-    aviso.textContent = 'no cabe más en este navegador... borra alguna caja tuya primero';
+    console.warn(e);
+    aviso.textContent = COMPARTIDO ? 'no se ha podido subir... prueba otra vez en un ratito' : 'no cabe más en este navegador... borra alguna caja tuya primero';
+    subiendo = false;
     return;
   }
+  subiendo = false;
   cerrarNueva();
   if (nuevaListo) nuevaListo();
 });
