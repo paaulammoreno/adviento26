@@ -257,9 +257,111 @@
     font-family: var(--font-title); font-size: 26px; background: var(--bg);
   }
   .close:active { transform: translate(4px,4px); box-shadow: none; }
+  #modalContent .vacio { text-align: left; }
+
+  /* ---------- cajitas que se abren (día 3 y los que quieras: <div class="cajas">) ---------- */
+  #modalContent .cajas {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 18px; margin: 26px 0 10px;
+  }
+  .caja {
+    --papel: var(--a3); --cinta: var(--a2);
+    position: relative; aspect-ratio: 1; perspective: 600px; cursor: pointer;
+    filter: drop-shadow(4px 4px 0 var(--a1));
+  }
+  .caja.c1 { --papel: var(--a1); --cinta: var(--fg); }
+  .caja.c2 { --papel: color-mix(in srgb, var(--a2) 35%, var(--bg)); --cinta: var(--a1); }
+  .caja .fondo {
+    position: absolute; inset: 0; overflow: hidden;
+    border: 4px solid var(--fg);
+    background: repeating-linear-gradient(45deg, rgba(255,255,255,.07) 0 4px, transparent 4px 8px), #000;
+  }
+  #modalContent .caja .fondo img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    margin: 0; border: 0; box-shadow: none;
+  }
+  .caja .tapa {
+    position: absolute; inset: 0;
+    border: 4px solid var(--fg);
+    background:
+      linear-gradient(90deg, transparent 43%, var(--cinta) 43% 57%, transparent 57%),
+      linear-gradient(transparent 43%, var(--cinta) 43% 57%, transparent 57%),
+      var(--papel);
+    transform-origin: left center;
+    transition: transform .5s cubic-bezier(.5,0,.3,1);
+    backface-visibility: hidden;
+  }
+  .caja .tapa span {
+    position: absolute; top: 2px; left: 8px;
+    font-family: var(--font-title); font-size: 38px; line-height: 1;
+    color: var(--fg); text-shadow: 3px 3px 0 #000;
+  }
+  .caja:not(.abierta):hover .tapa { transform: rotateY(-14deg); }
+  .caja.abierta .tapa { transform: rotateY(-78deg); }
+  .caja.mas {
+    filter: none; border: 4px dashed var(--fg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: var(--font-text); font-size: 17px; line-height: 1.1; text-align: center; padding: 6px;
+  }
+  .caja.mas b { font-family: var(--font-title); font-size: 48px; line-height: .9; font-weight: 400; color: var(--a2); }
+  .caja.mas:hover { background: color-mix(in srgb, var(--a1) 18%, transparent); }
+  #modalContent .cajas-pista { font-family: var(--font-text); font-size: 18px; opacity: .65; text-align: center; margin: 14px 0 0; }
+
+  /* la foto en grande al abrir una caja */
+  .capa {
+    position: fixed; inset: 0; z-index: 20;
+    background: color-mix(in srgb, var(--bg) 70%, #000 30%);
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px; padding: 24px 16px; overflow-y: auto;
+  }
+  .capa.on { display: flex; }
+  #visor img {
+    max-width: 100%; max-height: 72vh; object-fit: contain; display: block;
+    border: 4px solid var(--fg); box-shadow: 6px 6px 0 var(--a1);
+    animation: aparecer .35s cubic-bezier(.3,1.4,.5,1);
+  }
+  @keyframes aparecer { from { transform: scale(.5) rotate(-4deg); opacity: 0; } }
+  #visor .pie {
+    font-family: var(--font-body); font-weight: 300; font-size: 21px; line-height: 1.4;
+    max-width: 620px; text-align: center; margin: 0; white-space: pre-line;
+  }
+  .botones { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .boton {
+    padding: 6px 18px; border: 4px solid var(--fg); box-shadow: 4px 4px 0 var(--a1);
+    background: var(--bg); color: var(--fg);
+    font-family: var(--font-title); font-size: 24px; line-height: 1.1; cursor: pointer;
+  }
+  .boton:active { transform: translate(4px,4px); box-shadow: none; }
+  .boton.flojo { font-size: 18px; opacity: .7; box-shadow: none; }
+  .oculto { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+  /* formulario para añadir una caja */
+  #nueva .ficha {
+    width: min(460px, 100%); background: var(--bg);
+    border: 4px solid var(--fg); box-shadow: 6px 6px 0 var(--a1);
+    padding: 20px; display: flex; flex-direction: column; gap: 16px;
+  }
+  #nueva .titulo { font-family: var(--font-title); font-size: 36px; line-height: 1; margin: 0; color: var(--a2); text-shadow: 3px 3px 0 var(--a3); }
+  #nueva .previa {
+    aspect-ratio: 4 / 3; border: 4px dashed color-mix(in srgb, var(--fg) 50%, transparent);
+    display: grid; place-items: center; overflow: hidden;
+    font-family: var(--font-text); font-size: 20px; opacity: .9;
+  }
+  #nueva .previa img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  #nueva textarea {
+    width: 100%; resize: vertical; padding: 10px;
+    font-family: var(--font-body); font-size: 17px; font-weight: 300;
+    background: transparent; color: var(--fg);
+    border: 4px solid var(--fg); border-radius: 0;
+  }
+  #nueva textarea:focus { outline: none; border-color: var(--a2); }
+  #nueva .nota { font-family: var(--font-text); font-size: 16px; opacity: .6; margin: 0; }
+  #nueva .aviso { font-family: var(--font-text); font-size: 18px; color: var(--a1); margin: 0; }
+  #nueva .aviso:empty { display: none; }
 
   @media (prefers-reduced-motion: reduce) {
-    .flake, .cursor, #introSprite, .sprite, .doodle svg, .loader { animation: none !important; }
+    .flake, .cursor, #introSprite, .sprite, .doodle svg, .loader, #visor img { animation: none !important; }
+    .caja .tapa { transition: none; }
     .doodle.storm svg.bolt { opacity: 1; transform: none; }
     .day, body { transition: none; }
   }
@@ -294,17 +396,53 @@
   <div class="close" onclick="closeModal()">&lt; volver</div>
 </div>
 
+<!-- foto en grande al abrir una cajita -->
+<div id="visor" class="capa">
+  <img id="visorImg" alt="">
+  <p class="pie" id="visorPie"></p>
+  <div class="botones">
+    <button class="boton" id="visorCerrar">cerrar</button>
+    <button class="boton flojo" id="visorBorrar" hidden>borrar esta caja</button>
+  </div>
+</div>
+
+<!-- añadir una cajita nueva -->
+<div id="nueva" class="capa">
+  <div class="ficha">
+    <p class="titulo">nueva cajita</p>
+    <div class="previa" id="nuevaPrevia">aún no hay foto</div>
+    <div class="botones">
+      <label class="boton">elegir foto<input class="oculto" type="file" accept="image/*" id="nuevaArchivo"></label>
+      <label class="boton">hacer foto<input class="oculto" type="file" accept="image/*" capture="environment" id="nuevaCamara"></label>
+    </div>
+    <textarea id="nuevaPie" rows="2" placeholder="escribe el pie de foto..."></textarea>
+    <p class="nota">ojo: tu caja se guarda solo en este móvil u ordenador</p>
+    <p class="aviso" id="nuevaAviso"></p>
+    <div class="botones">
+      <button class="boton" id="nuevaGuardar">guardar</button>
+      <button class="boton flojo" id="nuevaCancelar">cancelar</button>
+    </div>
+  </div>
+</div>
+
 <script>
 /* =============================================================
-   CONTENIDO DE CADA DÍA
-   Igual que en 2025: texto con <p>...</p> y, si quieres, fotos,
-   vídeos, audios o documentos guardados en las carpetas del repo.
+   CONTENIDO DE CADA DÍA  →  un archivo por día: 1.html, 2.html ... 24.html
+   Este index ya no hace falta tocarlo. Cada día sube al repositorio
+   (junto a este index) un archivo con el número del día, y su caja
+   lo abre sola. Si el archivo aún no existe, la caja dice que está vacía.
+   Dentro del archivo va solo el contenido, como siempre: texto con
+   <p>...</p> y, si quieres, fotos, vídeos, audios o documentos.
    Atajos (pon la ruta tal cual está en el repositorio):
      ${foto('fotos/abuela.jpg')}
+     ${figura('fotos/abuela.jpg', 'pie de foto')}
      ${video('videos/villancico.mp4')}
      ${audio('audios/caballito.mp3')}
      ${pdf('documentos/receta.pdf')}      → se ve dentro + enlace para descargar
      ${spotify('https://open.spotify.com/track/...')}
+     ${dibujo('corona')}
+   Cajitas que se abren con una foto en grande (mira 3.html):
+     <div class="cajas" data-anadir> <figure><img src="..."><figcaption>pie</figcaption></figure> ... </div>
    También vale el HTML de siempre: <img src="fotos/1.jpg" alt="">
    Ojo: el nombre del archivo tiene que coincidir exacto (mayúsculas incluidas).
    ============================================================= */
@@ -325,46 +463,22 @@ const audio = src => `<audio src="${src}" controls></audio>`;
 const pdf   = src => `<iframe class="pdf" src="${src}"></iframe><p style="text-align:center"><a href="${src}" target="_blank">Abrir o descargar el documento</a></p>`;
 const spotify = url => `<iframe style="border-radius:12px;width:100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" src="${url.replace('open.spotify.com/', 'open.spotify.com/embed/')}"></iframe>`;
 
-const dataHTML = {
-  1: `
-    <p>buenos días a todas. buenos días porque malos fueron ayer. hoy al fascismo se le combate con el amor como forma de resistencia.</p>
-
-    ${dibujo('hozmartillo')}
-
-    <p>hoy al fascismo se le combate bien peinadas y organizadas, con energía bonita, luz propia, una sonrisa de oreja a oreja y siendo siempre una mejor versión que la anterior (ironía, no me he tragado una taza de mr. wonderful no os preocupéis). porque quién no quiere pasar de ser una almendra a ser un pistacho cerrado? por si os lloran los ojos: si, me tomo la libertad de escribir con minúsculas y sin signos de interrogación de apertura. porque por algo este es mi calendario.</p>
-
-    <p>si, este año también he decidido hacer un calendario digital. quizá he empezado una tradición, quizá este sea el último año con calendario digital.</p>
-
-    <p>he cogido la misma base del año pasado de html y la he mejorado con claude (la inteligencia artificial a la que le deberían dar mi título del  máster). aunque este 2026 la interfaz sea más cuqui, mi idea es la misma que la del 2025: que cada día aparezca un texto, una imagen, un vídeo o un audio. y a veces el día no tiene suficientes horas y a veces la vida parece una carrera de fórmula 1 mientras vamos en bicicleta. pero creo que desde la bicicleta el camino no se desdibuja en una sucesión de imágenes rápidas, y quizá aquí está la belleza. y quizá a veces hace falta detenerse en los detalles y hacer un alto para comerse un bocata, y tomar otro camino y caminar hacia atrás y vivir caminando por los márgenes.</p>
-
-    <p>y si, soy consciente que mi bicicleta lleva un motor cohete y los frenos rotos. pero como bien apunta el saber popular, los entrenadores no juegan el partido, del dicho al hecho hay un trecho y consejos vendo que para mi no tengo.</p>
-
-    <p>lo siento por tanta metáfora, son las 5:03 y, de nuevo, este es mi calendario. si has llegado leyendo hasta aquí, en realidad todo esto era para deciros que puede que no todos los días me dé tiempo a escribir o a publicar algo, que quizá algunos días llegue con retraso y que de vez en cuando tenga que pediros que me echéis una mano.</p>
-
-    <p>bienvenidas a este calendario. feliz navidad y próspero 1939!</p>
-
-    <div class="figuras">
-      ${figura('fotos/imagen1', 'figura 1. vistas desde mi balcón. foto tomada por mi')}
-      ${figura('fotos/imagen2', 'figura 2. motor coete f-1. foto de los apuntes de la asignatura que saqué un 3,8 en el parcial')}
-    </div>
-  `,
-  2: `
-    <p><strong>ser un binomio</strong></p>
-
-    <p>creo que a veces hay acontecimientos que rompen la vida en dos y cambian las agujas del reloj. es extraño cómo ciertas cosas se convierten en unidades de tiempo. cómo dejamos de decir «hace cuatro años» para decir «dos años después de la pandemia». cómo medimos el tiempo en «meses antes de lo de papá» y «semanas después de aquella conversación en la cocina».</p>
-
-    <p>quizá la historia de cada una se pueda narrar con conjuntos de binomios. antes de la anorexia. después de la anorexia. antes de la noche del canet rock. después de la noche del canet rock. antes del 8 de marzo del 2026. después de aquel 8 de marzo.</p>
-
-    <p>supongo que también las navidades pueden medirse en antes y después. antes y después de dejar de creer en los reyes magos. antes y después de ser capaz de comer un bombón sin pensar.</p>
-
-    <p>las navidades pasadas fueron las primeras sin papá y las últimas con el abu y estas serán las primeras sin el abu y las segundas sin papá. la silla de la maruja estará vacía y el 29 de diciembre la abuela mirará el cielo con lágrimas en los ojos. y entonces volverá a empezar la cuenta.</p>
-  `,
-  // 3: `
-  //   <p>Texto del día 3...</p>
-  //   ${foto('fotos/dia3.jpg')}
-  //   ${audio('audios/dia3.mp3')}
-  // `,
-};
+/* lee el archivo del día (3.html para el día 3...). null si aún no existe */
+const ATAJOS = { foto, figura, dibujo, video, audio, pdf, spotify };
+async function cargarDia(day) {
+  try {
+    const r = await fetch(day + '.html', { cache: 'no-cache' });
+    if (!r.ok) return null;
+    const texto = await r.text();
+    // ${foto('...')}, ${figura('...', '...')}... igual que antes
+    return texto.replace(/\$\{\s*(foto|figura|dibujo|video|audio|pdf|spotify)\(([\s\S]*?)\)\s*\}/g, (todo, f, args) => {
+      try { return ATAJOS[f](...new Function('return [' + args + ']')()); }
+      catch (e) { return todo; }
+    });
+  } catch (e) {
+    return null;
+  }
+}
 
 const YEAR = 2026;
 
@@ -628,7 +742,8 @@ for (let i = 1; i <= 24; i++) {
       }
       setTheme(i);
       door.classList.add('opened');
-      setTimeout(() => openModalContent(i), 550);
+      const contenido = cargarDia(i);   // se va descargando mientras se abre la tapa
+      setTimeout(async () => openModalContent(i, await contenido), 550);
     });
   }
   cal.appendChild(door);
@@ -637,13 +752,21 @@ for (let i = 1; i <= 24; i++) {
 function dateTitle(day) {
   return `<p class="date">${spriteSVG(SPRITES[day])}<span>${day} de diciembre</span></p>`;
 }
-function openModalContent(day) {
-  const body = dataHTML[day] || `<p>Esta cajita todavía está vacía... vuelve más tarde :)</p>`;
+function openModalContent(day, body) {
+  if (!body || !body.trim()) body = `<p class="vacio">esta cajita todavía está vacía... vuelve más tarde :)</p>${doodleHTML('cargando', day)}`;
   const mc = document.getElementById('modalContent');
   mc.innerHTML = dateTitle(day) + body;
   mc.querySelectorAll('[data-dibujo]').forEach(d => {
     const rows = DIBUJOS[d.dataset.dibujo] || SPRITES[d.dataset.dibujo];
     if (rows) d.innerHTML = spriteSVG(rows);
+  });
+  mc.querySelectorAll('.cajas').forEach(c => montarCajas(c, day));
+  // si un día lleva <script>, que funcione
+  mc.querySelectorAll('script').forEach(viejo => {
+    const s = document.createElement('script');
+    [...viejo.attributes].forEach(a => s.setAttribute(a.name, a.value));
+    s.textContent = viejo.textContent;
+    viejo.replaceWith(s);
   });
   document.getElementById('modal').style.display = 'block';
   document.getElementById('modal').scrollTop = 0;
@@ -657,6 +780,153 @@ function openModalMessage(day) {
   document.getElementById('modal').style.display = 'block';
   document.getElementById('modal').scrollTop = 0;
 }
+/* =============================================================
+   CAJITAS QUE SE ABREN: cada <figure> de un <div class="cajas"> es una caja.
+   Con data-anadir sale la caja "+" para añadir una propia (foto + pie).
+   Las añadidas se guardan en el navegador de quien las añade (localStorage).
+   ============================================================= */
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function cajasPropias(day) {
+  try { return JSON.parse(store('cajas2026-' + day)) || []; } catch (e) { return []; }
+}
+function guardarPropias(day, lista) {
+  localStorage.setItem('cajas2026-' + day, JSON.stringify(lista));   // puede fallar si no cabe
+}
+
+function montarCajas(cont, day) {
+  const fijas = [...cont.querySelectorAll('figure')].map((f, k) => {
+    const img = f.querySelector('img');
+    const cap = f.querySelector('figcaption');
+    return { id: 'f' + k, img: img ? img.outerHTML : '', pie: cap ? cap.innerHTML : '' };
+  });
+  const anadir = cont.hasAttribute('data-anadir');
+  const abiertas = new Set();
+  const pista = document.createElement('p');
+  pista.className = 'cajas-pista';
+  pista.textContent = 'toca una caja para abrirla';
+  cont.after(pista);
+
+  function pintar() {
+    const propias = cajasPropias(day).map(c => ({ id: c.id, img: `<img src="${c.img}" alt="">`, pie: esc(c.pie), propia: true }));
+    cont.innerHTML = '';
+    [...fijas, ...propias].forEach((item, k) => {
+      const caja = document.createElement('div');
+      caja.className = 'caja c' + (k % 3);
+      caja.innerHTML = `<div class="fondo"></div><div class="tapa pixel-corners"><span>${k + 1}</span></div>`;
+      caja.querySelector('.fondo').classList.add('pixel-corners');
+      const abrir = () => {
+        caja.querySelector('.fondo').innerHTML = item.img;   // la foto solo se descarga al abrir
+        caja.classList.add('abierta');
+        abiertas.add(item.id);
+      };
+      if (abiertas.has(item.id)) abrir();
+      caja.addEventListener('click', () => {
+        const yaAbierta = caja.classList.contains('abierta');
+        if (!yaAbierta) abrir();
+        setTimeout(() => verCaja(item, item.propia ? () => borrarPropia(item.id) : null), yaAbierta ? 0 : 450);
+      });
+      cont.appendChild(caja);
+    });
+    if (anadir) {
+      const mas = document.createElement('div');
+      mas.className = 'caja mas';
+      mas.innerHTML = '<b>+</b>añade una cajita';
+      mas.addEventListener('click', () => nuevaCaja(day, pintar));
+      cont.appendChild(mas);
+    }
+  }
+  function borrarPropia(id) {
+    try { guardarPropias(day, cajasPropias(day).filter(c => c.id !== id)); } catch (e) {}
+    pintar();
+  }
+  pintar();
+}
+
+/* foto en grande */
+const visor = document.getElementById('visor');
+let borrarActual = null;
+function verCaja(item, borrar) {
+  const tmp = document.createElement('div');
+  tmp.innerHTML = item.img;
+  const grande = tmp.querySelector('img');
+  const vieja = document.getElementById('visorImg');
+  if (grande) { grande.id = 'visorImg'; grande.removeAttribute('loading'); vieja.replaceWith(grande); }
+  document.getElementById('visorPie').innerHTML = item.pie;
+  borrarActual = borrar;
+  document.getElementById('visorBorrar').hidden = !borrar;
+  visor.classList.add('on');
+}
+function cerrarVisor() { visor.classList.remove('on'); }
+document.getElementById('visorCerrar').addEventListener('click', cerrarVisor);
+visor.addEventListener('click', e => { if (e.target === visor) cerrarVisor(); });
+document.getElementById('visorBorrar').addEventListener('click', () => {
+  if (borrarActual) borrarActual();
+  cerrarVisor();
+});
+
+/* añadir una caja: foto de la galería o de la cámara + pie */
+const nueva = document.getElementById('nueva');
+let nuevaDia = null, nuevaFoto = null, nuevaListo = null;
+function nuevaCaja(day, alGuardar) {
+  nuevaDia = day; nuevaFoto = null; nuevaListo = alGuardar;
+  document.getElementById('nuevaPrevia').textContent = 'aún no hay foto';
+  document.getElementById('nuevaPie').value = '';
+  document.getElementById('nuevaAviso').textContent = '';
+  nueva.classList.add('on');
+}
+function cerrarNueva() { nueva.classList.remove('on'); }
+/* la foto se hace más pequeña para que quepa guardada en el navegador */
+function reducirFoto(file, max = 1280) {
+  return new Promise((ok, mal) => {
+    const url = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(im.naturalWidth * k);
+      c.height = Math.round(im.naturalHeight * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      ok(c.toDataURL('image/jpeg', 0.8));
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); mal(); };
+    im.src = url;
+  });
+}
+['nuevaArchivo', 'nuevaCamara'].forEach(id => {
+  const input = document.getElementById(id);
+  input.addEventListener('change', async () => {
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    const aviso = document.getElementById('nuevaAviso');
+    aviso.textContent = '';
+    try {
+      nuevaFoto = await reducirFoto(file);
+      document.getElementById('nuevaPrevia').innerHTML = `<img src="${nuevaFoto}" alt="">`;
+    } catch (e) {
+      aviso.textContent = 'no he podido leer esa foto, prueba con otra';
+    }
+  });
+});
+document.getElementById('nuevaGuardar').addEventListener('click', () => {
+  const aviso = document.getElementById('nuevaAviso');
+  if (!nuevaFoto) { aviso.textContent = 'falta la foto!'; return; }
+  const pie = document.getElementById('nuevaPie').value.trim();
+  const lista = cajasPropias(nuevaDia);
+  lista.push({ id: 'p' + Date.now(), img: nuevaFoto, pie });
+  try {
+    guardarPropias(nuevaDia, lista);
+  } catch (e) {
+    aviso.textContent = 'no cabe más en este navegador... borra alguna caja tuya primero';
+    return;
+  }
+  cerrarNueva();
+  if (nuevaListo) nuevaListo();
+});
+document.getElementById('nuevaCancelar').addEventListener('click', cerrarNueva);
+nueva.addEventListener('click', e => { if (e.target === nueva) cerrarNueva(); });
+
 function closeModal() {
   document.getElementById('modal').style.display = 'none';
   // pausa vídeos y audios al cerrar
@@ -689,7 +959,11 @@ function startCalendar() {
 document.getElementById('intro').addEventListener('click', startCalendar);
 window.addEventListener('keydown', e => {
   if (!started && !['Shift','Control','Alt','Meta','Tab','Escape'].includes(e.key)) startCalendar();
-  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Escape') {
+    if (nueva.classList.contains('on')) cerrarNueva();
+    else if (visor.classList.contains('on')) cerrarVisor();
+    else closeModal();
+  }
 });
 document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 
