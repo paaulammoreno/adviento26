@@ -305,6 +305,32 @@
   }
   .caja.mas b { font-family: var(--font-title); font-size: 48px; line-height: .9; font-weight: 400; color: var(--a2); }
   .caja.mas:hover { background: color-mix(in srgb, var(--a1) 18%, transparent); }
+  /* cajitas de las demás: corazones pixelados */
+  #modalContent .cajas-titulo {
+    font-family: var(--font-title); font-size: 30px; line-height: 1; text-align: left;
+    margin: 40px 0 0; color: var(--a2); text-shadow: 3px 3px 0 var(--a3);
+  }
+  #modalContent .cajas.otras { margin-top: 18px; }
+  .caja.corazon {
+    --corazon: polygon(12.5% 4%, 37.5% 4%, 37.5% 18%, 62.5% 18%, 62.5% 4%, 87.5% 4%, 87.5% 18%, 100% 18%,
+                       100% 46%, 87.5% 46%, 87.5% 60%, 75% 60%, 75% 74%, 62.5% 74%, 62.5% 88%, 37.5% 88%,
+                       37.5% 74%, 25% 74%, 25% 60%, 12.5% 60%, 12.5% 46%, 0 46%, 0 18%, 12.5% 18%);
+    --papel: color-mix(in srgb, var(--a1) 70%, #ff4d6d);
+  }
+  .caja.corazon.c1 { --papel: color-mix(in srgb, var(--a1) 55%, #ff4d6d); }
+  .caja.corazon.c2 { --papel: color-mix(in srgb, var(--a3) 60%, #ff4d6d); }
+  .caja.corazon .fondo, .caja.corazon .tapa { clip-path: var(--corazon); border: 0; }
+  .caja.corazon .fondo { background: var(--fg); }
+  .caja.corazon .fondo img { clip-path: var(--corazon); transform: scale(.9); }
+  .caja.corazon .tapa { background: var(--fg); }
+  .caja.corazon .tapa::before {
+    content: ""; position: absolute; inset: 0; transform: scale(.88);
+    clip-path: var(--corazon); background: var(--papel);
+  }
+  .caja.corazon .tapa::after {   /* brillito */
+    content: ""; position: absolute; left: 20%; top: 24%; width: 9%; height: 9%;
+    background: var(--fg); opacity: .85;
+  }
   #modalContent .cajas-pista { font-family: var(--font-text); font-size: 18px; opacity: .65; text-align: center; margin: 14px 0 0; }
 
   /* la foto en grande al abrir una caja */
@@ -857,37 +883,54 @@ function montarCajas(cont, day) {
   pista.textContent = 'toca una caja para abrirla';
   cont.after(pista);
 
-  function pintar() {
-    const mias = misClaves();
-    const extra = anadidas.map(c => ({ id: c.id, img: `<img src="${esc(c.img)}" alt="">`, pie: esc(c.pie || ''), mia: !!mias[c.id] }));
-    cont.innerHTML = '';
-    [...fijas, ...extra].forEach((item, k) => {
-      const caja = document.createElement('div');
-      caja.className = 'caja c' + (k % 3);
-      caja.innerHTML = `<div class="fondo pixel-corners"></div><div class="tapa pixel-corners"><span>${k + 1}</span></div>`;
-      const fondo = caja.querySelector('.fondo');
-      let cerrando = null;
-      caja.addEventListener('click', () => {
-        if (caja.classList.contains('abierta')) return;
-        clearTimeout(cerrando);
-        fondo.innerHTML = item.img;   // la foto solo se descarga al abrir
-        caja.classList.add('abierta');
-        setTimeout(() => verCaja(item,
-          item.mia ? async () => { await borrarCaja(day, item.id); await recargar(); } : null,
-          () => {   // al cerrar la foto, la caja se vuelve a cerrar
-            caja.classList.remove('abierta');
-            cerrando = setTimeout(() => { fondo.innerHTML = ''; }, 600);
-          }), 450);
-      });
-      cont.appendChild(caja);
+  /* las cajas que añade la gente van aparte, en su fila y con forma de corazón */
+  let otras = null;
+  if (anadir) {
+    const titulo = document.createElement('p');
+    titulo.className = 'cajas-titulo';
+    titulo.textContent = 'las cajitas de las demás';
+    otras = document.createElement('div');
+    otras.className = 'cajas otras';
+    pista.after(titulo);
+    titulo.after(otras);
+  }
+
+  function crearCaja(item, clase, numero) {
+    const caja = document.createElement('div');
+    caja.className = 'caja ' + clase;
+    caja.innerHTML = `<div class="fondo pixel-corners"></div><div class="tapa pixel-corners">${numero ? `<span>${numero}</span>` : ''}</div>`;
+    const fondo = caja.querySelector('.fondo');
+    let cerrando = null;
+    caja.addEventListener('click', () => {
+      if (caja.classList.contains('abierta')) return;
+      clearTimeout(cerrando);
+      fondo.innerHTML = item.img;   // la foto solo se descarga al abrir
+      caja.classList.add('abierta');
+      setTimeout(() => verCaja(item,
+        item.mia ? async () => { await borrarCaja(day, item.id); await recargar(); } : null,
+        () => {   // al cerrar la foto, la caja se vuelve a cerrar
+          caja.classList.remove('abierta');
+          cerrando = setTimeout(() => { fondo.innerHTML = ''; }, 600);
+        }), 450);
     });
-    if (anadir) {
-      const mas = document.createElement('div');
-      mas.className = 'caja mas';
-      mas.innerHTML = '<b>+</b>añade una cajita';
-      mas.addEventListener('click', () => nuevaCaja(day, recargar));
-      cont.appendChild(mas);
-    }
+    return caja;
+  }
+
+  function pintar() {
+    cont.innerHTML = '';
+    fijas.forEach((item, k) => cont.appendChild(crearCaja(item, 'c' + (k % 3), k + 1)));
+    if (!otras) return;
+    const mias = misClaves();
+    otras.innerHTML = '';
+    anadidas.forEach((c, k) => {
+      const item = { id: c.id, img: `<img src="${esc(c.img)}" alt="">`, pie: esc(c.pie || ''), mia: !!mias[c.id] };
+      otras.appendChild(crearCaja(item, 'corazon c' + (k % 3), 0));
+    });
+    const mas = document.createElement('div');
+    mas.className = 'caja mas';
+    mas.innerHTML = '<b>+</b>añade una cajita';
+    mas.addEventListener('click', () => nuevaCaja(day, recargar));
+    otras.appendChild(mas);
   }
   async function recargar() {
     try { anadidas = await leerAnadidas(day); } catch (e) { console.warn('no se han podido cargar las cajas añadidas', e); }
