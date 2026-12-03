@@ -1,0 +1,38 @@
+<style>
+  #modalContent .docs { display: grid; gap: 18px; margin: 34px 0 10px; }
+  #modalContent .doc {
+    display: flex; align-items: center; gap: 16px;
+    padding: 14px 16px; text-decoration: none; color: var(--fg);
+    border: 4px solid var(--fg); box-shadow: 5px 5px 0 var(--a1);
+    background: color-mix(in srgb, var(--a3) 45%, var(--bg));
+    text-align: left;
+  }
+  #modalContent .doc:active { transform: translate(5px, 5px); box-shadow: none; }
+  #modalContent .doc:hover { background: color-mix(in srgb, var(--a3) 70%, var(--bg)); }
+  #modalContent .doc .ico { flex: none; width: 46px; height: 56px; position: relative; background: var(--fg); clip-path: polygon(0 0, 70% 0, 100% 22%, 100% 100%, 0 100%); }
+  #modalContent .doc .ico::after { content: "PDF"; position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-family: var(--font-title); font-size: 16px; color: var(--a3); }
+  #modalContent .doc .n { font-family: var(--font-title); font-size: 26px; line-height: 1; color: var(--a2); display: block; }
+  #modalContent .doc .tit { display: block; font-size: 16px; line-height: 1.35; margin-top: 4px; }
+  #modalContent .doc .pag { display: block; font-family: var(--font-text); font-size: 17px; opacity: .65; margin-top: 4px; }
+</style>
+
+<p>buenos días a todas,</p>
+
+<p>espero que estéis todas bien (especialmente la abuela). hoy creo que a algunas os tocará estar un buen rato sentadas (y sin hacer nada de cocinar, nada de mover libros, nada de coger bolsas pesadas, nada de nada), o acompañando a la que está sentada (con todo lo que ello implica). así que os traigo dos lecturas que me gustaría que os leyerais.</p>
+
+<p>el primer documento, creo que es el fragmento “técnico” del tfg que mejor podéis entender (no es ni de lejos el más importante, pero creo que es el que os puede tocar más de cerca). el segundo es simplemente la conclusión del tfg.</p>
+
+<p>como algunas sabéis, he estado durante unos días traduciendo el tfg del inglés al catalán, así que os será más fácil de leer. es de las cosas que estoy más orgullosa de haber hecho y de los temas que me tienen más obsesionada ahora mismo. aunque solo sea por eso, leedlo. no hace falta ahora, con que os lo guardéis para algún momento del día o la semana me quedo satisfecha.</p>
+
+<p>y para las otras dos que vais un poco más a tope de actividad (hola elsa, hola ana), también me gustaría que os lo leyerais, aunque sé que quizá os da un poco más de palo. mamá y abuela, lo siento, pero es lectura obligatoria.</p>
+
+<div class="docs">
+  <a class="doc" href="docs/doc1.pdf" target="_blank" rel="noopener">
+    <span class="ico"></span>
+    <span><span class="n">documento 1</span><span class="tit">estudi de cas: lliçons dels sistemes de seguretat de l’automoció</span><span class="pag">2 páginas · toca para abrir</span></span>
+  </a>
+  <a class="doc" href="docs/doc2.pdf" target="_blank" rel="noopener">
+    <span class="ico"></span>
+    <span><span class="n">documento 2</span><span class="tit">conclusió</span><span class="pag">1 página · toca para abrir</span></span>
+  </a>
+</div>
