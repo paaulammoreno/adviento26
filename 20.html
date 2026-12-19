@@ -1,0 +1,82 @@
+<!-- día 20: es el human washing el nuevo greenwashing?
+     vídeo de youtube como en el día 16 (miniatura → al tocarla se reproduce ahí mismo).
+     notas al pie: al tocar el numerito se baja a la nota, y la flecha ↩ de la nota vuelve al texto. -->
+<style>
+  #modalContent .yt { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; margin: 0; border: 4px solid var(--fg); box-shadow: 4px 4px 0 var(--a1); background: #000; cursor: pointer; overflow: hidden; }
+  #modalContent .yt img { margin: 0; width: 100%; height: 100%; object-fit: cover; border: 0; box-shadow: none; }
+  #modalContent .yt::after { content: ""; position: absolute; left: 50%; top: 50%; width: 68px; height: 48px; transform: translate(-50%, -50%); border-radius: 12px; background: #f00 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 68 48'%3E%3Cpath d='M27 14v20l18-10z' fill='%23fff'/%3E%3C/svg%3E") center / 100% no-repeat; opacity: .9; }
+  #modalContent .yt:hover::after { opacity: 1; }
+  #modalContent .yt.playing::after { display: none; }
+  #modalContent .yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border: 0; }
+
+  #modalContent sup { line-height: 0; font-size: .7em; }
+  #modalContent sup a { text-decoration: none; font-weight: 800; padding: 0 2px; }
+  #modalContent .notas { margin-top: 44px; padding-top: 14px; border-top: 3px solid var(--fg); font-size: 14px; opacity: .85; }
+  #modalContent .notas ol { margin: 0; padding-left: 22px; }
+  #modalContent .notas li { margin: 0 0 10px; overflow-wrap: anywhere; }
+  #modalContent .notas .volver { text-decoration: none; margin-left: 6px; }
+  #modalContent .flash { animation: flash 1.4s ease-out; }
+  @keyframes flash { 0%, 40% { background: var(--a1); } 100% { background: transparent; } }
+</style>
+
+<p><strong>es el <em>human washing</em> el nuevo <em>greenwashing</em>?</strong></p>
+
+<p>el diccionario cambridge anunció a mediados de noviembre que su palabra del año es <em>human</em> («humano»)<sup><a class="ref" id="ref-1" href="#nota-1">1</a></sup>, un hecho que narra cómo la inteligencia artificial está transformando nuestra percepción de lo que consideramos valioso.</p>
+
+<p>pensemos, por ejemplo, en la aclamada campaña navideña de prada, que recurre a animaciones dibujadas a mano:</p>
+
+<figure>
+  <button class="yt" data-id="jtirrc-i1so" aria-label="ver vídeo"><img src="https://i.ytimg.com/vi/jtirrc-i1so/hqdefault.jpg" alt="" loading="lazy"></button>
+</figure>
+
+<p>el hecho de que algo sea visiblemente obra de un ser humano se ha convertido hoy en el indicador de valor más potente que puede tener una marca. por eso estamos asistiendo al auge de lo que anu ligala y philip teal denominaron <em>human washing</em> en un ensayo publicado el año pasado en <em>substack</em><sup><a class="ref" id="ref-2" href="#nota-2">2</a></sup>.</p>
+
+<p>en esencia, se trata de una estrategia por la que las marcas de consumo performan su faceta más humana, artesanal y cercana, mientras fuera del escenario recurren a la inteligencia artificial para reducir costes.</p>
+
+<p>recordáis las imágenes de archivo de j.crew que resultaron estar generadas con ia? no sé si os llegó el caso… o habéis visto la polémica que ha rodeado este año a dior, cuando la firma aseguró que su campaña navideña estaba dibujada íntegramente a mano, pero varios seguidores pusieron en duda esa afirmación?</p>
+
+<figure>
+  ${foto('fotos/jcrew')}
+  <figcaption>fotos de j.crew<sup><a class="ref" id="ref-3" href="#nota-3">3</a></sup></figcaption>
+</figure>
+
+<figure>
+  ${foto('fotos/dior1')}
+  <figcaption>campaña navideña de dior<sup><a class="ref" id="ref-4" href="#nota-4">4</a></sup></figcaption>
+</figure>
+
+<p>al igual que ocurre con el <em>greenwashing</em> —cuando las empresas buscan obtener los beneficios reputacionales de la sostenibilidad sin asumir los costes reales que esta implica—, el <em>human washing</em> describe el intento de apropiarse del capital cultural de lo «hecho por humanos» sin asumir los costes asociados al trabajo humano.</p>
+
+<p>la paradoja es evidente: cuanto más capaces son las máquinas de imitar la creatividad humana, más necesitan las marcas demostrar que detrás de sus productos sigue habiendo personas. pero qué ocurre cuando esa intimidad se convierte también en un recurso de marketing, en una estética que puede reproducirse y venderse mientras se prescinde del trabajo que supuestamente la hace valiosa? qué ocurre cuando la humanidad se convierte en lujo?</p>
+
+<p>todo apunta a que esta será una de las tensiones fundamentales del marketing durante el próximo año: no solo cómo incorporar la ia, sino cómo vender autenticidad, sobre todo a medida que la ia sea más capaz de replicar la estética que asociamos con la creación humana.</p>
+
+<p>y en esta reivindicación de lo humano también hay una búsqueda de comunidad. en un entorno cada vez más saturado de contenidos generados automáticamente, las marcas parecen querer recordarnos que detrás de sus productos hay historias, cuerpos y personas. quizá por eso lo artesanal, lo local y lo hecho a mano están adquiriendo tanto valor. frente a la producción infinita y anónima que promete la IA, lo humano parece ofrecernos algo mucho más difícil de reproducir: vínculos, historias compartidas y sentido de pertenencia. y las marcas, por supuesto, también han empezado a entender el valor de todo eso.</p>
+
+<div class="notas">
+  <ol>
+    <li id="nota-1">aquí podéis consultar lo que digo del diccionario de cambridge: <a href="https://dictionaryblog.cambridge.org/2026/11/18/word-of-the-year-2026/" target="_blank" rel="noopener">dictionaryblog.cambridge.org</a> <a class="volver" href="#ref-1" aria-label="volver al texto">↩</a></li>
+    <li id="nota-2">ensayo en <em>substack</em>: <a href="https://whatsanu.substack.com/p/2510-humanwashing" target="_blank" rel="noopener">whatsanu.substack.com</a> <a class="volver" href="#ref-2" aria-label="volver al texto">↩</a></li>
+    <li id="nota-3"><a href="https://www.blackbirdspyplane.com/p/jcrew-used-ai-to-counterfeit-their-own-vibes" target="_blank" rel="noopener">blackbirdspyplane.com</a> <a class="volver" href="#ref-3" aria-label="volver al texto">↩</a></li>
+    <li id="nota-4"><a href="https://wwd.com/pop-culture/culture-news/dior-holiday-ai-controversy-handmade-animation-1239405212/" target="_blank" rel="noopener">wwd.com</a> <a class="volver" href="#ref-4" aria-label="volver al texto">↩</a></li>
+  </ol>
+</div>
+
+<script>
+  // vídeo: igual que el día 16
+  document.querySelectorAll('#modalContent .yt').forEach(b => b.addEventListener('click', () => {
+    if (b.classList.contains('playing')) return;
+    b.classList.add('playing');
+    b.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.id}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+  }));
+
+  // notas al pie: se desliza dentro de la cajita sin tocar la dirección de la página
+  document.querySelectorAll('#modalContent .ref, #modalContent .volver').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    const destino = document.querySelector('#modalContent ' + a.getAttribute('href'));
+    if (!destino) return;
+    destino.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    destino.classList.remove('flash'); void destino.offsetWidth; destino.classList.add('flash');
+  }));
+
+</script>
